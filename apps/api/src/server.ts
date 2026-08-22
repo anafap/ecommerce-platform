@@ -1,5 +1,7 @@
 import cors from 'cors';
 import express from 'express';
+import { database } from './db.js';
+
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -11,14 +13,35 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', service: 'ecommerce-api' });
 });
 
-app.get('/api/products', (_request, response) => {
-  response.json([
-    { id: '1', name: 'Linen Shirt', category: 'Fashion', price: 18.5, currency: 'BHD', emoji: '👕' },
-    { id: '2', name: 'Ceramic Coffee Set', category: 'Home', price: 12.0, currency: 'BHD', emoji: '☕' },
-    { id: '3', name: 'Leather Wallet', category: 'Accessories', price: 9.75, currency: 'BHD', emoji: '👛' },
-    { id: '4', name: 'Wireless Headphones', category: 'Electronics', price: 29.9, currency: 'BHD', emoji: '🎧' },
-  ]);
+app.get('/api/products', async (_request, response) => {
+  try {
+    const result = await database.query(`
+      SELECT
+        id,
+        name,
+        category,
+        description,
+        price,
+        currency,
+        image_url,
+        stock_quantity
+      FROM products
+      ORDER BY created_at DESC
+    `);
+
+    response.json(result.rows.map((product)=>({
+      ...product,
+      price : Number(product.price),
+    }))
+  );
+  } catch (error) {
+    console.error('Failed to load products:', error);
+    response.status(500).json({
+      error: 'Failed to load products',
+    });
+  }
 });
+
 
 app.listen(port, () => {
   console.log(`API running on http://localhost:${port}`);

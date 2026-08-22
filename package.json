@@ -1,10 +1,17 @@
 {
   "name": "bahrain-ecommerce-platform",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev --workspace @ecommerce/api & npm run dev --workspace @ecommerce/web",
     "build": "npm run build --workspace @ecommerce/api && npm run build --workspace @ecommerce/web",
     "typecheck": "npm run typecheck --workspaces"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }
