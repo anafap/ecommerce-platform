@@ -39,7 +39,7 @@ app.get('/api/products', async (_request, response) => {
     response.status(500).json({
       error: 'Failed to load products',
     });
-  }
+  }  
 });
 
 
